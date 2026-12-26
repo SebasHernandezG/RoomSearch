@@ -30,6 +30,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->append(SecurityHeaders::class);
 
+        if (env('APP_ENV', 'local') === 'production') {
+            $middleware->trustHosts(subdomains: false);
+        }
+
         /*
          * Proxies de confianza.
          *
