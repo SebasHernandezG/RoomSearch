@@ -37,14 +37,22 @@ export default function PantallaIngreso({ modo: inicial }: { modo: Modo }) {
   const [sinConfirmar, setSinConfirmar] = useState(false);
   const [role, setRole] = useState<RolCuenta>('tenant');
   const [googleDisponible, setGoogleDisponible] = useState(false);
+  const [abriendoGoogle, setAbriendoGoogle] = useState(false);
 
   useEffect(() => {
     void googleHabilitado().then(setGoogleDisponible);
   }, []);
 
+  useEffect(() => {
+    const alVolver = () => setAbriendoGoogle(false);
+    window.addEventListener('pageshow', alVolver);
+    return () => window.removeEventListener('pageshow', alVolver);
+  }, []);
+
   const destino = (location.state as { from?: string } | null)?.from ?? '/';
 
   function irConGoogle() {
+    setAbriendoGoogle(true);
     sessionStorage.setItem('roomies.auth.returnTo', destino);
     window.location.assign(
       `/api/auth/google/redirect?role=${modo === 'registro' ? role : 'tenant'}`,
@@ -128,29 +136,54 @@ export default function PantallaIngreso({ modo: inicial }: { modo: Modo }) {
   };
 
   return (
-    <main className="ds-auth-page grid min-h-dvh lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <aside className="ds-auth-story flex flex-col justify-between px-6 py-7 text-paper md:px-10 md:py-10 lg:min-h-dvh lg:px-14">
-        <Logo conNombre tono="blanco" />
-        <div className="my-8 max-w-xl lg:my-0">
-          <h1 className="text-[2.2rem] leading-[1.08] font-bold tracking-[-0.035em] text-paper md:text-[3.5rem]">
+    <main className="ds-auth-page grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <aside className="ds-auth-story relative isolate flex min-h-[13rem] flex-col justify-between overflow-hidden px-6 py-6 text-paper md:px-10 md:py-9 lg:min-h-dvh lg:px-14 lg:py-11">
+        <svg
+          className="ds-auth-map-art pointer-events-none absolute inset-y-0 right-0 h-full w-auto"
+          viewBox="0 0 620 720"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M-34 112C80 136 109 69 220 102c106 32 143 121 279 86 58-15 91-50 156-43M-22 287c105-44 163-12 231 21 115 55 174-45 277-19 70 18 96 62 162 67M8 520c94-33 144-105 260-79 94 21 123 91 234 53 64-22 105-13 163 19"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path
+            d="M144-32c-49 109-20 180 38 248 65 76 10 133-30 212-39 75-23 168 27 324M420-25c-67 97-66 170-15 251 44 71 39 132-15 203-51 67-27 163 29 313"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <circle cx="405" cy="288" r="108" stroke="currentColor" strokeWidth="2" />
+          <circle cx="405" cy="288" r="63" stroke="currentColor" strokeWidth="2" />
+          <circle cx="405" cy="288" r="15" fill="#F4A261" />
+          <circle cx="405" cy="288" r="5" fill="#193B2D" />
+        </svg>
+
+        <Logo conNombre tono="blanco" className="relative z-10" />
+        <div className="relative z-10 my-7 max-w-xl lg:my-auto">
+          <h1 className="max-w-[12ch] text-[2.2rem] leading-[1.07] font-bold tracking-[-0.035em] text-paper md:text-[3.8rem]">
             Encontrá tu lugar en San Carlos.
           </h1>
-          <p className="mt-4 max-w-[42ch] text-body text-paper/85">
+          <p className="mt-5 hidden max-w-[38ch] text-body text-paper/85 lg:block">
             Buscá en el mapa, compará alquileres y descubrí opciones para vos.
           </p>
         </div>
-        <p className="hidden text-small text-paper/70 lg:block">
+        <p className="relative z-10 hidden text-small text-paper/75 lg:block">
           Vivienda en San Carlos, Costa Rica
         </p>
       </aside>
 
-      <div className="flex items-center justify-center px-4 py-9 md:px-8">
-        <div className="w-full max-w-md">
-          <div className="mb-6">
-            <h2 className="text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-ink">
+      <section className="ds-auth-content flex items-center justify-center px-6 py-10 md:px-10 lg:px-16">
+        <div className="w-full max-w-[27rem]">
+          <div className="mb-8">
+            <h2
+              id={idTitulo}
+              className="text-[2rem] leading-tight font-bold tracking-[-0.03em] text-ink md:text-[2.35rem]"
+            >
               {copy.titulo}
             </h2>
-            <p className="mt-1 text-small text-stone">
+            <p className="mt-2 text-body text-stone">
               {modo === 'entrar'
                 ? 'Ingresá con tu cuenta para buscar o publicar.'
                 : 'Elegí cómo querés usar Roomies.'}
@@ -161,7 +194,7 @@ export default function PantallaIngreso({ modo: inicial }: { modo: Modo }) {
             <section
               role="status"
               aria-live="polite"
-              className="flex flex-col gap-4 rounded-lg border border-line bg-white p-6 shadow-sm"
+              className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow-md"
             >
               <h3 className="text-h2">{MICROCOPY.sesion.creado.titulo}</h3>
 
@@ -187,7 +220,7 @@ export default function PantallaIngreso({ modo: inicial }: { modo: Modo }) {
           ) : (
             <form
               /*
-               * El nombre accesible viene del titulo.
+               * El nombre accesible viene del titulo visible.
                *
                * Sin `aria-labelledby`, el `<form>` no expone rol `form` y
                * desaparece de la lista de formularios del lector de
@@ -197,12 +230,8 @@ export default function PantallaIngreso({ modo: inicial }: { modo: Modo }) {
               aria-labelledby={idTitulo}
               onSubmit={enviar}
               noValidate
-              className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow-md"
+              className="flex flex-col gap-5"
             >
-              <h3 id={idTitulo} className="sr-only">
-                {copy.titulo}
-              </h3>
-
               {/*
             `role="alert"` y no `aria-live`: este resumen aparece al
             enviar, y es justo el aviso que debe interrumpir. DS-10 lo
@@ -254,14 +283,22 @@ export default function PantallaIngreso({ modo: inicial }: { modo: Modo }) {
                   <button
                     type="button"
                     onClick={irConGoogle}
-                    className="flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-edge bg-white px-4 text-body font-semibold text-ink transition-colors hover:bg-sand"
+                    disabled={abriendoGoogle}
+                    className="ds-google-button grid min-h-13 w-full grid-cols-[1.25rem_1fr_1.25rem] items-center gap-3 px-4 text-small font-semibold disabled:cursor-progress disabled:opacity-70"
                   >
-                    <span aria-hidden="true" className="text-[1.3rem] font-bold text-leaf">
-                      G
-                    </span>
-                    Continuar con Google
+                    <img
+                      src="/google-g.png"
+                      alt=""
+                      width="20"
+                      height="20"
+                      className="h-5 w-5 object-contain"
+                    />
+                    <span>{abriendoGoogle ? 'Abriendo Google…' : 'Continuar con Google'}</span>
+                    <span aria-hidden="true" />
                   </button>
-                  <p className="text-center text-small text-stone">o con tu correo</p>
+                  <div className="ds-auth-divider text-small text-stone">
+                    <span>o con tu correo</span>
+                  </div>
                 </>
               )}
 
@@ -301,12 +338,13 @@ export default function PantallaIngreso({ modo: inicial }: { modo: Modo }) {
               <button
                 type="submit"
                 disabled={enviando}
-                className="inline-flex min-h-11 items-center justify-center rounded-md bg-forest px-5 text-body font-semibold text-paper transition-colors duration-200 hover:bg-leaf disabled:cursor-progress disabled:opacity-70 motion-reduce:transition-none"
+                className="ds-auth-submit inline-flex min-h-13 items-center justify-center gap-3 rounded-md bg-forest px-5 text-body font-semibold text-paper transition-colors duration-200 hover:bg-leaf disabled:cursor-progress disabled:opacity-70 motion-reduce:transition-none"
               >
+                {enviando && <span aria-hidden="true" className="ds-auth-button-spinner" />}
                 {enviando ? 'Un momento…' : copy.accion}
               </button>
 
-              <p className="text-center text-small text-stone">
+              <p className="border-t border-line pt-4 text-center text-small text-stone">
                 {copy.pregunta}{' '}
                 <button
                   type="button"
@@ -323,7 +361,7 @@ export default function PantallaIngreso({ modo: inicial }: { modo: Modo }) {
             </form>
           )}
         </div>
-      </div>
+      </section>
     </main>
   );
 }
@@ -369,7 +407,7 @@ function Campo({
   const error = errores?.[0];
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-small font-semibold text-ink">
         {etiqueta}
       </label>
@@ -386,7 +424,7 @@ function Campo({
           [error ? idError : null, ayuda ? idAyuda : null].filter(Boolean).join(' ') || undefined
         }
         onChange={(evento) => onChange(evento.target.value)}
-        className={`min-h-11 rounded-md border bg-paper px-3 text-body text-ink transition-colors duration-200 ${
+        className={`ds-auth-input min-h-13 rounded-md border bg-white px-4 text-body text-ink transition-colors duration-200 ${
           error ? 'border-alert' : 'border-edge'
         }`}
       />

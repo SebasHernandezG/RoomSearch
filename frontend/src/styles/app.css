@@ -12,12 +12,106 @@
 }
 
 .ds-auth-page {
-  background: #f7f8f4;
+  background: var(--color-paper);
 }
 
 .ds-auth-story {
   background: #193b2d;
   border-bottom: 3px solid var(--color-sun);
+}
+
+.ds-auth-map-art {
+  color: rgb(255 255 255 / 0.13);
+  transform: translateX(18%);
+}
+
+.ds-auth-content {
+  background: #f8f8f4;
+}
+
+.ds-google-button {
+  border: 1px solid #747775;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: #1f1f1f;
+  box-shadow: 0 2px 5px rgb(28 43 36 / 0.06);
+  transition:
+    background-color 200ms var(--ease-soft),
+    box-shadow 200ms var(--ease-soft);
+}
+
+.ds-google-button:hover:not(:disabled) {
+  background: #f7f9f8;
+  box-shadow: 0 5px 12px rgb(28 43 36 / 0.1);
+}
+
+.ds-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  white-space: nowrap;
+}
+
+.ds-auth-divider::before,
+.ds-auth-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+  content: '';
+}
+
+.ds-auth-input:hover:not(:focus) {
+  border-color: var(--color-leaf);
+}
+
+.ds-auth-input:focus {
+  border-color: var(--color-leaf);
+  background: #fff;
+}
+
+.ds-auth-submit {
+  box-shadow: 0 7px 15px rgb(27 67 50 / 0.14);
+}
+
+.ds-auth-button-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ds-auth-spin 800ms linear infinite;
+}
+
+@keyframes ds-auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ds-google-callback-mark {
+  position: relative;
+  display: grid;
+  width: 5.25rem;
+  height: 5.25rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.ds-google-callback-mark::before {
+  position: absolute;
+  inset: -0.5rem;
+  border: 3px solid var(--color-coffee);
+  border-top-color: var(--color-forest);
+  border-radius: 50%;
+  content: '';
+  animation: ds-auth-spin 1100ms linear infinite;
+}
+
+.ds-google-callback-mark.is-error::before {
+  border-color: var(--color-alert);
+  animation: none;
 }
 
 .ds-filter-rail {
@@ -86,6 +180,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ds-auth-button-spinner,
+  .ds-google-callback-mark::before {
+    animation: none;
+  }
+
   .ds-result-enter {
     animation: none;
   }
