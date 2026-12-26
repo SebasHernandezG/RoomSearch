@@ -10,6 +10,7 @@
 import { ErrorApi } from './api';
 
 export type Rol = 'admin' | 'landlord' | 'tenant';
+export type RolCuenta = 'landlord' | 'tenant';
 
 export type Usuario = {
   id: number;
@@ -106,7 +107,7 @@ async function pedirAuth(
   ruta: string,
   cuerpo: unknown,
   metodo: 'POST' | 'GET' = 'POST',
-): Promise<RespuestaAuth | Usuario> {
+): Promise<RespuestaAuth | Usuario | { data: Usuario }> {
   const token = leerToken();
 
   const respuesta = await fetch(`/api${ruta}`, {
@@ -135,18 +136,20 @@ async function pedirAuth(
     );
   }
 
-  return (await respuesta.json()) as RespuestaAuth | Usuario;
+  return (await respuesta.json()) as RespuestaAuth | Usuario | { data: Usuario };
 }
 
 export async function registrar(
   nombre: string,
   correo: string,
   contrasena: string,
+  role: RolCuenta = 'tenant',
 ): Promise<{ token: string; usuario: Usuario }> {
   const datos = await pedirAuth('/register', {
     name: nombre.trim(),
     email: normalizarCorreo(correo),
     password: contrasena,
+    role,
   });
 
   const respuesta = datos as RespuestaAuth;
@@ -154,6 +157,28 @@ export async function registrar(
   guardarToken(respuesta.token);
 
   return { token: respuesta.token, usuario: respuesta.user };
+}
+
+export async function googleHabilitado(): Promise<boolean> {
+  try {
+    const respuesta = await fetch('/api/auth/google/status', {
+      headers: { Accept: 'application/json' },
+    });
+
+    if (!respuesta.ok) return false;
+
+    const datos = (await respuesta.json()) as { enabled?: boolean };
+    return datos.enabled === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function intercambiarGoogle(code: string): Promise<Usuario> {
+  const datos = (await pedirAuth('/auth/google/exchange', { code })) as RespuestaAuth;
+  guardarToken(datos.token);
+
+  return datos.user;
 }
 
 export async function iniciarSesion(
@@ -210,9 +235,11 @@ export async function yo(): Promise<Usuario | null> {
   if (!leerToken()) return null;
 
   try {
-    const usuario = await pedirAuth('/user', undefined, 'GET');
+    const respuesta = await pedirAuth('/user', undefined, 'GET');
 
-    return usuario as Usuario;
+    // Laravel envuelve los recursos devueltos directamente en `data`.
+    // En registro y login el recurso va anidado dentro de otro JSON.
+    return (respuesta as { data: Usuario }).data;
   } catch (error) {
     // 401 es lo normal: el token caduco o se cerro sesion en otro
     // dispositivo. Se limpia para no reintentar en bucle.

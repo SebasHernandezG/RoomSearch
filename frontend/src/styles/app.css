@@ -5,3 +5,93 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './base.css';
+
+.ds-app-header {
+  background: #193b2d;
+  border-bottom: 3px solid var(--color-sun);
+}
+
+.ds-auth-page {
+  background: #f7f8f4;
+}
+
+.ds-auth-story {
+  background: #193b2d;
+  border-bottom: 3px solid var(--color-sun);
+}
+
+.ds-filter-rail {
+  background: #f3f5ef;
+  scrollbar-color: #b7c5ba transparent;
+  scrollbar-width: thin;
+}
+
+.ds-filters section + section {
+  border-top: 1px solid #dce4da;
+  padding-top: 1.25rem;
+}
+
+.ds-list-panel {
+  background: #f7f8f4;
+  scrollbar-color: #b7c5ba transparent;
+  scrollbar-width: thin;
+}
+
+.ds-radius-panel {
+  border: 1px solid #dce4da;
+  background: #fff;
+}
+
+.ds-card-placeholder {
+  background: #deeadf;
+}
+
+.ds-detail-page {
+  background: #f7f8f4;
+}
+
+.ds-detail-placeholder {
+  background: #deeadf;
+}
+
+.ds-search-card:hover,
+.ds-search-card:focus-within {
+  transform: translateY(-2px);
+}
+
+.ds-map-surface .leaflet-tile-pane {
+  filter: saturate(0.82);
+}
+
+.ds-search-card p,
+.ds-search-card li,
+.ds-radio-etiqueta {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ds-resultado-entrar {
+  from {
+    opacity: 0.72;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ds-result-enter {
+  animation: ds-resultado-entrar 180ms var(--ease-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-result-enter {
+    animation: none;
+  }
+
+  .ds-search-card:hover,
+  .ds-search-card:focus-within {
+    transform: none;
+  }
+}

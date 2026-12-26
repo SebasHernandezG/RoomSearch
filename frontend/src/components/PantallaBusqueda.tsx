@@ -9,13 +9,16 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import Cargando from './Cargando';
 import { useAvisos } from './ProveedorAvisos';
+import { useSesion } from './SesionContexto';
 import { avisoCache, guardarCache, leerCache } from '../lib/cache';
 import ChipsActivos from './filtros/ChipsActivos';
 import PanelFiltros from './filtros/PanelFiltros';
 import PropertyCard from './PropertyCard';
+import Logo from './Logo';
 import { ErrorConexion, SinResultados } from './estadosBusqueda';
 import PropertyMap, { RADIOS, type PuntoZona } from './mapa/PropertyMap';
 import SelectorRadio from './mapa/SelectorRadio';
@@ -47,6 +50,7 @@ export default function PantallaBusqueda() {
   const [filtros, setFiltros] = useState<Filtros>({});
   const [hojaAbierta, setHojaAbierta] = useState(false);
   const avisar = useAvisos();
+  const { usuario, salir } = useSesion();
   const [desdeCache, setDesdeCache] = useState(false);
 
   /*
@@ -323,8 +327,20 @@ export default function PantallaBusqueda() {
   const activos = filtrosActivos(filtros).length;
 
   const lista = (
-    <div className="h-full overflow-y-auto p-4">
-      <div className="rounded-lg border border-line bg-white p-4 shadow-sm">
+    <div className="ds-list-panel h-full overflow-y-auto px-4 pb-24 pt-5 lg:px-6 lg:pb-8 lg:pt-7">
+      <div className="mb-5 flex items-end justify-between gap-3">
+        <div>
+          <h2 className="text-[1.65rem] leading-tight font-bold tracking-[-0.025em] text-ink lg:text-[1.9rem]">
+            Lugares para vivir
+          </h2>
+          <p className="mt-1 text-small text-stone">Explorá alquileres en San Carlos</p>
+        </div>
+        <span className="shrink-0 rounded-full bg-forest px-3 py-1 text-small font-semibold text-paper">
+          {total}
+        </span>
+      </div>
+
+      <div className="ds-radius-panel rounded-lg px-4 py-4">
         <SelectorRadio valor={zona?.metros ?? RADIOS[1]!} onCambio={cambiarRadio} />
       </div>
 
@@ -364,7 +380,7 @@ export default function PantallaBusqueda() {
         <ChipsActivos filtros={filtros} onCambio={cambiarFiltros} />
       </div>
 
-      <p className="text-small mt-4 mb-3 text-stone">
+      <p className="text-small mt-5 mb-3 font-semibold text-stone">
         {total === 0
           ? 'Ningún inmueble en esta zona'
           : `${total} ${total === 1 ? 'inmueble' : 'inmuebles'} en esta zona`}
@@ -414,20 +430,28 @@ export default function PantallaBusqueda() {
       )}
 
       {estado === 'listo' && visibles.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {visibles.map((p) => (
-            <PropertyCard
+        <div className="flex flex-col gap-4">
+          {visibles.map((p, indice) => (
+            <div
               key={p.id}
-              property={p}
-              onToggleFavorite={(propiedad) =>
-                setFavoritos((previos) =>
-                  previos.includes(propiedad.id)
-                    ? previos.filter((x) => x !== propiedad.id)
-                    : [...previos, propiedad.id],
-                )
-              }
-              onHover={(id) => setResaltada(id)}
-            />
+              id={`resultado-${p.id}`}
+              className="ds-result-enter"
+              style={{ animationDelay: `${Math.min(indice, 3) * 30}ms` }}
+            >
+              <PropertyCard
+                property={p}
+                layout="search"
+                resaltada={resaltada === p.id}
+                onToggleFavorite={(propiedad) =>
+                  setFavoritos((previos) =>
+                    previos.includes(propiedad.id)
+                      ? previos.filter((x) => x !== propiedad.id)
+                      : [...previos, propiedad.id],
+                  )
+                }
+                onHover={(id) => setResaltada(id)}
+              />
+            </div>
           ))}
         </div>
       )}
@@ -444,11 +468,61 @@ export default function PantallaBusqueda() {
      * cero y Leaflet se dibuja sobre un div de 0 px.
      */
     <div className="flex h-dvh flex-col overflow-hidden bg-paper">
+      <h1 className="sr-only">Roomies San Carlos</h1>
+      <header className="ds-app-header flex h-16 shrink-0 items-center justify-between px-4 md:h-18 md:px-6">
+        <div className="flex items-center gap-5">
+          <Link to="/" aria-label="Roomies San Carlos, inicio" className="inline-flex items-center">
+            <Logo conNombre tono="blanco" />
+          </Link>
+          <span className="hidden border-l border-paper/25 pl-5 text-small text-paper/80 lg:block">
+            Encontrá tu espacio en San Carlos
+          </span>
+        </div>
+        <nav aria-label="Principal" className="hidden items-center gap-2 md:flex">
+          <span
+            aria-current="page"
+            className="rounded-full bg-paper/15 px-4 py-2 text-small font-semibold text-paper"
+          >
+            Explorar
+          </span>
+          {(usuario?.role === 'landlord' || usuario?.role === 'admin') && (
+            <Link
+              to="/publicar"
+              className="rounded-full px-4 py-2 text-small font-semibold text-paper transition-colors hover:bg-paper/10"
+            >
+              Publicar inmueble
+            </Link>
+          )}
+          <span className="max-w-32 truncate px-2 text-small text-paper/80">{usuario?.name}</span>
+          <button
+            type="button"
+            onClick={() => void salir()}
+            className="rounded-full bg-paper px-4 py-2 text-small font-semibold text-forest transition-colors hover:bg-sand"
+          >
+            Salir
+          </button>
+        </nav>
+        <nav aria-label="Cuenta" className="flex items-center gap-2 md:hidden">
+          {(usuario?.role === 'landlord' || usuario?.role === 'admin') && (
+            <Link to="/publicar" className="text-caption font-semibold text-paper">
+              Publicar
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => void salir()}
+            className="rounded-full border border-paper/35 px-3 py-2 text-caption font-semibold text-paper"
+          >
+            Salir
+          </button>
+        </nav>
+      </header>
+
       {/* Pestanas de movil: 56 px, el pulgar llega. */}
       <div
         role="tablist"
         aria-label="Vista de búsqueda"
-        className="flex shrink-0 border-b border-line bg-paper lg:hidden"
+        className="relative flex shrink-0 border-b border-line bg-white lg:hidden"
       >
         {(
           [
@@ -465,60 +539,77 @@ export default function PantallaBusqueda() {
             id={`tab-${clave}`}
             onClick={() => setVista(clave)}
             className={`h-14 flex-1 text-body font-semibold transition-colors duration-200 motion-reduce:transition-none ${
-              vista === clave ? 'border-b-2 border-forest text-forest' : 'text-stone'
+              vista === clave ? 'text-forest' : 'text-stone'
             }`}
           >
             {etiqueta}
           </button>
         ))}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute bottom-0 left-0 h-0.75 w-1/2 bg-sun transition-transform duration-200 ease-out motion-reduce:transition-none ${vista === 'lista' ? 'translate-x-full' : ''}`}
+        />
       </div>
 
       {/*
-        La columna de escritorio, como primer hijo de la cuadricula.
+        La columna de escritorio, como primer hijo de la fila.
 
         Va **dentro** y no fija sobre la pantalla a proposito: si
         flotara, el mapa --que recalcula su tamano al redimensionar
         Leaflet-- no se enteraria de que le quitaron 280 px de ancho
         y se dibujaria debajo de la columna.
       */}
-      <div className="hidden md:flex md:min-h-0">
-        <PanelFiltros
-          variante="columna"
-          filtros={filtros}
-          onCambio={cambiarFiltros}
-          abierto={false}
-          onCerrar={() => undefined}
-          total={total}
-          cargando={estado === 'cargando'}
-        />
-      </div>
-
-      <div className="min-h-0 flex-1 lg:grid lg:grid-cols-[55fr_45fr]">
-        <section
-          role="tabpanel"
-          id="panel-mapa"
-          aria-labelledby="tab-mapa"
-          className={`h-full min-h-0 ${vista === 'mapa' ? 'block' : 'hidden'} lg:block`}
-        >
-          <PropertyMap
-            className="h-full w-full"
-            propiedades={visibles}
+      <div className="flex min-h-0 flex-1">
+        <div className="hidden md:flex md:min-h-0">
+          <PanelFiltros
+            variante="columna"
+            filtros={filtros}
+            onCambio={cambiarFiltros}
+            abierto={false}
+            onCerrar={() => undefined}
+            total={total}
             cargando={estado === 'cargando'}
-            zona={zona}
-            resaltada={resaltada}
-            onMoverZona={alMoverZona}
-            onSeleccionar={(id) => setResaltada(id)}
           />
-        </section>
+        </div>
 
-        <section
-          role="tabpanel"
-          id="panel-lista"
-          aria-labelledby="tab-lista"
-          className={`h-full min-h-0 overflow-hidden ${vista === 'lista' ? 'block' : 'hidden'} lg:block`}
-        >
-          {lista}
-        </section>
+        <div className="min-h-0 min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(340px,0.92fr)]">
+          <section
+            role="tabpanel"
+            id="panel-mapa"
+            aria-labelledby="tab-mapa"
+            className={`h-full min-h-0 bg-white lg:p-3 ${vista === 'mapa' ? 'block' : 'hidden'} lg:block`}
+          >
+            <PropertyMap
+              className="ds-map-surface h-full w-full lg:overflow-hidden lg:rounded-lg"
+              propiedades={visibles}
+              cargando={estado === 'cargando'}
+              zona={zona}
+              resaltada={resaltada}
+              onMoverZona={alMoverZona}
+              onSeleccionar={(id) => {
+                setResaltada(id);
+                if (window.innerWidth < 1024) setVista('lista');
+                window.requestAnimationFrame(() => {
+                  document.getElementById(`resultado-${id}`)?.scrollIntoView({
+                    block: 'nearest',
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                      ? 'auto'
+                      : 'smooth',
+                  });
+                });
+              }}
+            />
+          </section>
+
+          <section
+            role="tabpanel"
+            id="panel-lista"
+            aria-labelledby="tab-lista"
+            className={`h-full min-h-0 overflow-hidden ${vista === 'lista' ? 'block' : 'hidden'} lg:block`}
+          >
+            {lista}
+          </section>
+        </div>
       </div>
 
       {/*
@@ -534,7 +625,7 @@ export default function PantallaBusqueda() {
         onClick={() => setHojaAbierta(true)}
         aria-haspopup="dialog"
         aria-expanded={hojaAbierta}
-        className="fixed bottom-5 left-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-body font-semibold text-paper shadow-lg transition-colors duration-200 hover:bg-leaf motion-reduce:transition-none md:hidden"
+        className="fixed bottom-5 left-1/2 z-30 inline-flex min-h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-forest px-6 text-body font-semibold text-paper shadow-lg transition-[background-color,transform] duration-200 hover:bg-leaf active:scale-[0.98] motion-reduce:transition-none md:hidden"
       >
         Filtros
         {activos > 0 && (

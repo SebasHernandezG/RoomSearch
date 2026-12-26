@@ -29,7 +29,7 @@ use Modules\Properties\Models\Property;
  *
  * RF-1.3. Sin esto, `email_verified_at` es una columna que nadie lee.
  */
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password', 'role', 'google_id', 'email_verified_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {

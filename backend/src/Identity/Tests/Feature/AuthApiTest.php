@@ -66,28 +66,27 @@ class AuthApiTest extends TestCase
     }
 
     /**
-     * El rol nunca viene del cuerpo de la peticion.
+     * El rol de administrador nunca viene del registro publico.
      *
      * Si una persona pudiera pedir admin al registrarse, el registro
      * seria un escalamiento de privilegios de una línea.
      */
     #[Test]
-    public function el_rol_no_se_puede_elegir_al_registrarse(): void
+    public function se_puede_elegir_arrendador_pero_no_admin(): void
     {
-        $respuesta = $this->postJson('/api/register', [
+        $this->postJson('/api/register', [
             'name' => 'Ana Prueba',
             'email' => 'ana@prueba.test',
             'password' => self::PASSWORD,
+            'role' => 'landlord',
+        ])->assertOk()->assertJsonPath('user.role', UserRole::Landlord->value);
+
+        $this->postJson('/api/register', [
+            'name' => 'Otra Persona',
+            'email' => 'otra@prueba.test',
+            'password' => self::PASSWORD,
             'role' => 'admin',
-        ]);
-
-        $respuesta->assertOk()
-            ->assertJsonPath('user.role', UserRole::Tenant->value);
-
-        $this->assertDatabaseHas('users', [
-            'email' => 'ana@prueba.test',
-            'role' => UserRole::Tenant->value,
-        ]);
+        ])->assertStatus(422)->assertJsonValidationErrors('role');
     }
 
     /**

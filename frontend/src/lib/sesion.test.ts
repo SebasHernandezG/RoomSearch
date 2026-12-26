@@ -227,7 +227,7 @@ describe('yo', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => respuestaFalso(USUARIO)),
+      vi.fn(async () => respuestaFalso({ data: USUARIO })),
     );
 
     await expect(yo()).resolves.toMatchObject({ id: 1 });
@@ -236,7 +236,7 @@ describe('yo', () => {
   it('manda el token en la cabecera', async () => {
     guardarToken('t1');
 
-    const llamada = mockFetch(USUARIO);
+    const llamada = mockFetch({ data: USUARIO });
 
     await yo();
 

@@ -18,10 +18,12 @@ import type { ReactNode } from 'react';
 import {
   cerrarSesion as apiCerrarSesion,
   iniciarSesion as apiIniciarSesion,
+  intercambiarGoogle as apiIntercambiarGoogle,
   leerToken,
   registrar as apiRegistrar,
   yo as apiYo,
   type Usuario,
+  type RolCuenta,
 } from '../lib/sesion';
 
 type EstadoSesion =
@@ -36,7 +38,9 @@ type ValorSesion = {
     nombre: string,
     correo: string,
     contrasena: string,
+    role: RolCuenta,
   ) => Promise<{ necesitaConfirmarCorreo: boolean }>;
+  completarGoogle: (code: string) => Promise<Usuario>;
   salir: () => Promise<void>;
   /** Refresca el usuario. Se usa tras publicar o moderar. */
   refrescar: () => Promise<void>;
@@ -84,18 +88,27 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     setEstado({ fase: 'con-sesion', usuario });
   }, []);
 
-  const crearCuenta = useCallback(async (nombre: string, correo: string, contrasena: string) => {
-    const { usuario } = await apiRegistrar(nombre, correo, contrasena);
+  const crearCuenta = useCallback(
+    async (nombre: string, correo: string, contrasena: string, role: RolCuenta) => {
+      const { usuario } = await apiRegistrar(nombre, correo, contrasena, role);
 
+      setEstado({ fase: 'con-sesion', usuario });
+
+      /*
+       * La cuenta nace sin verificar (RF-1.3) y publicar exige
+       * confirmarlo. Por eso se devuelve el dato: la pantalla avisa, en
+       * vez de dejar a alguien esperando un correo que no sabe que
+       * tiene que confirmar antes de poder publicar.
+       */
+      return { necesitaConfirmarCorreo: !usuario.email_verified };
+    },
+    [],
+  );
+
+  const completarGoogle = useCallback(async (code: string) => {
+    const usuario = await apiIntercambiarGoogle(code);
     setEstado({ fase: 'con-sesion', usuario });
-
-    /*
-     * La cuenta nace sin verificar (RF-1.3) y publicar exige
-     * confirmarlo. Por eso se devuelve el dato: la pantalla avisa, en
-     * vez de dejar a alguien esperando un correo que no sabe que
-     * tiene que confirmar antes de poder publicar.
-     */
-    return { necesitaConfirmarCorreo: !usuario.email_verified };
+    return usuario;
   }, []);
 
   const salir = useCallback(async () => {
@@ -110,10 +123,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       usuario: estado.fase === 'con-sesion' ? estado.usuario : null,
       entrar,
       crearCuenta,
+      completarGoogle,
       salir,
       refrescar: leerUsuario,
     }),
-    [estado, entrar, crearCuenta, salir, leerUsuario],
+    [estado, entrar, crearCuenta, completarGoogle, salir, leerUsuario],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

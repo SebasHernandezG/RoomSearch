@@ -155,14 +155,20 @@ export default function PanelFiltros({
     return (
       <aside
         aria-label="Filtros"
-        className="w-70 shrink-0 overflow-y-auto self-start border-r border-line bg-paper px-4 py-5 md:sticky md:top-0 md:h-dvh"
+        className="ds-filter-rail w-72 shrink-0 overflow-y-auto border-r border-line px-5 py-6"
       >
+        <div className="mb-6">
+          <h2 className="text-[1.45rem] leading-tight font-bold tracking-[-0.025em] text-ink">
+            Tu búsqueda
+          </h2>
+          <p className="mt-1 text-small text-stone">Ajustá lo que necesitás</p>
+        </div>
         <Controles filtros={filtros} cambiar={cambiar} />
 
         <button
           type="button"
           onClick={() => onCambio(quitarTodos(filtros))}
-          className="mt-6 inline-flex min-h-11 items-center px-2 text-small font-semibold text-leaf underline underline-offset-4"
+          className="mt-6 inline-flex min-h-11 items-center text-small font-semibold text-leaf underline underline-offset-4"
         >
           Quitar todo
         </button>
@@ -190,13 +196,13 @@ export default function PanelFiltros({
         role="dialog"
         aria-modal="true"
         aria-labelledby={tituloId}
-        className={`absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-2xl bg-paper shadow-xl transition-transform duration-300 motion-reduce:transition-none ${
+        className={`absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-2xl bg-white shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
           abierto ? 'translate-y-0' : 'translate-y-full'
         }`}
       >
         <header className="flex items-center justify-between border-b border-line px-4 py-3">
-          <h2 id={tituloId} className="text-h3">
-            Filtros
+          <h2 id={tituloId} className="text-h2 font-bold">
+            Tu búsqueda
           </h2>
 
           <button
@@ -247,7 +253,7 @@ function Controles({
   const simbolo = filtros.currency === 'USD' ? 'US$' : '₡';
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="ds-filters flex flex-col gap-5">
       <section aria-labelledby="precio">
         <h3 id="precio" className="text-small mb-2 font-semibold text-ink">
           Precio
@@ -262,8 +268,8 @@ function Controles({
               onClick={() => cambiar({ currency: moneda })}
               className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-md border text-small font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                 (filtros.currency ?? 'CRC') === moneda
-                  ? 'border-leaf bg-sand text-ink'
-                  : 'border-edge bg-paper text-stone'
+                  ? 'border-forest bg-forest text-paper'
+                  : 'border-edge bg-white text-ink hover:border-forest'
               }`}
             >
               {moneda === 'CRC' ? '₡ Colones' : 'US$ Dólares'}
@@ -327,10 +333,10 @@ function Controles({
               onClick={() =>
                 cambiar({ type: filtros.type === tipo.valor ? undefined : tipo.valor })
               }
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-small font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+              className={`inline-flex min-h-11 items-center rounded-md border px-4 text-small font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                 filtros.type === tipo.valor
-                  ? 'border-leaf bg-sand text-ink'
-                  : 'border-edge bg-paper text-stone'
+                  ? 'border-forest bg-forest text-paper'
+                  : 'border-edge bg-white text-ink hover:border-forest'
               }`}
             >
               {tipo.etiqueta}
@@ -359,8 +365,8 @@ function Controles({
               onClick={() => cambiar({ bedrooms: filtros.bedrooms === n ? undefined : n })}
               className={`inline-flex h-11 w-11 items-center justify-center rounded-md border text-small font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                 filtros.bedrooms === n
-                  ? 'border-leaf bg-sand text-ink'
-                  : 'border-edge bg-paper text-stone'
+                  ? 'border-forest bg-forest text-paper'
+                  : 'border-edge bg-white text-ink hover:border-forest'
               }`}
             >
               {n === 5 ? '5+' : n}

@@ -11,10 +11,11 @@
  * sin sesion que leer.
  */
 
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import PantallaBusqueda from './components/PantallaBusqueda';
 import PantallaIngreso from './components/PantallaIngreso';
+import GoogleCallback from './components/GoogleCallback';
 import PantallaDetalle from './components/detalle/PantallaDetalle';
 import FormularioPublicar from './components/publicar/FormularioPublicar';
 import PantallaModeracion from './components/moderacion/PantallaModeracion';
@@ -43,6 +44,7 @@ export default function App() {
 
 function Rutas() {
   const { estado } = useSesion();
+  const location = useLocation();
 
   /*
    * Mientras se comprueba el token guardado no se decide nada.
@@ -56,11 +58,19 @@ function Rutas() {
     return <EsqueletoArranque />;
   }
 
+  if (
+    estado.fase === 'sin-sesion' &&
+    !['/entrar', '/crear-cuenta', '/auth/google/callback'].includes(location.pathname)
+  ) {
+    return <Navigate to="/entrar" state={{ from: location.pathname + location.search }} replace />;
+  }
+
   return (
     <Routes>
       <Route path="/" element={<PantallaBusqueda />} />
       <Route path="/entrar" element={<PantallaIngreso modo="entrar" />} />
       <Route path="/crear-cuenta" element={<PantallaIngreso modo="registro" />} />
+      <Route path="/auth/google/callback" element={<GoogleCallback />} />
       <Route path="/publicar" element={<FormularioPublicar />} />
 
       {/*

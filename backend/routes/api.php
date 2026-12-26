@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\AdminPropertyController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EmailVerificationController;
+use App\Http\Controllers\Api\GoogleAuthController;
 use App\Http\Controllers\Api\LandlordProfileController;
 use App\Http\Controllers\Api\MyPropertyController;
 use App\Http\Controllers\Api\PasswordResetController;
@@ -63,6 +64,9 @@ Route::middleware('throttle:api')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login'])
         ->name('api.login');
 
+    Route::get('/auth/google/status', [GoogleAuthController::class, 'status']);
+    Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange']);
+
     /*
      | Verificacion de correo. RF-1.3.
      |
@@ -96,6 +100,12 @@ Route::middleware('throttle:api')->group(function (): void {
 
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])
         ->name('api.reset-password');
+});
+
+// Socialite guarda el estado OAuth en la sesión para validar el callback.
+Route::middleware(['throttle:api', 'web'])->group(function (): void {
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect']);
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback']);
 });
 
 /*

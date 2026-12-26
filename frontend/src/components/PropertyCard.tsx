@@ -17,15 +17,23 @@ import { BathIcon, BedIcon, HeartIcon, ParkingIcon, PhotoIcon, VerifiedIcon } fr
 
 type PropertyCardProps = {
   property: Property;
+  layout?: 'standard' | 'search';
   /** Al_CALLBACK del corazon. Si no se pasa, no se muestra. */
   onToggleFavorite?: (property: Property) => void;
   /** El anillo del mapa se resalta al pasar sobre la tarjeta (RF-3.5). */
   onHover?: (propertyId: number | null) => void;
+  resaltada?: boolean;
 };
 
 const RELACION_FOTO = 'aspect-[16/10]';
 
-export default function PropertyCard({ property, onToggleFavorite, onHover }: PropertyCardProps) {
+export default function PropertyCard({
+  property,
+  onToggleFavorite,
+  onHover,
+  resaltada = false,
+  layout = 'standard',
+}: PropertyCardProps) {
   const {
     id,
     title,
@@ -49,6 +57,7 @@ export default function PropertyCard({ property, onToggleFavorite, onHover }: Pr
   const alquilada = status === 'alquilada';
   const distancia = formatDistance(distance_meters);
   const ubicacion = [district, neighborhood].filter(Boolean).join(' · ');
+  const enBusqueda = layout === 'search';
 
   /*
    * Un estudio no tiene habitaciones. Mostrar "0 hab." queda raro y
@@ -80,22 +89,36 @@ export default function PropertyCard({ property, onToggleFavorite, onHover }: Pr
     <article
       onMouseEnter={() => onHover?.(id)}
       onMouseLeave={() => onHover?.(null)}
-      className="group relative overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-shadow duration-200 ease-out hover:shadow-md focus-within:shadow-md motion-reduce:transition-none"
+      className={`group relative overflow-hidden rounded-lg border bg-white transition-[border-color,box-shadow,transform] duration-200 ease-out hover:border-leaf hover:shadow-md focus-within:border-leaf focus-within:shadow-md motion-reduce:transition-none ${enBusqueda ? 'ds-search-card xl:flex' : ''} ${resaltada ? 'border-forest shadow-md ring-1 ring-forest' : 'border-line shadow-sm'}`}
     >
-      <div className={`relative ${RELACION_FOTO} overflow-hidden bg-sand`}>
+      <div
+        className={`relative overflow-hidden bg-sand ${enBusqueda ? 'min-h-40 xl:min-h-52 xl:w-[38%] xl:shrink-0' : portada ? RELACION_FOTO : 'min-h-28 lg:min-h-32'}`}
+      >
         {portada ? (
           <img
             src={portada.url}
             alt={altFoto}
             loading="lazy"
             decoding="async"
-            className={`h-full w-full object-cover transition-opacity duration-200 motion-reduce:transition-none ${
+            className={`h-full w-full object-cover transition-[opacity,transform] duration-200 group-hover:scale-[1.03] motion-reduce:transition-none ${
               alquilada ? 'opacity-60' : ''
             }`}
           />
+        ) : enBusqueda ? (
+          <div className="ds-card-placeholder flex h-full min-h-40 flex-col justify-between p-5 xl:min-h-52">
+            <span className="text-caption font-bold tracking-[0.08em] uppercase text-forest/75">
+              {TIPO_LABEL[type] ?? 'Inmueble'}
+            </span>
+            <strong className="max-w-[12ch] text-[1.55rem] leading-[1.08] font-bold tracking-[-0.035em] text-forest">
+              {district ?? 'San Carlos'}
+            </strong>
+            <span className="text-caption font-medium text-forest/75">Sin fotografías</span>
+          </div>
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-stone">
-            <PhotoIcon className="h-8 w-8" />
+          <div className="flex min-h-28 w-full flex-col items-center justify-center gap-1 py-4 text-stone lg:min-h-32">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-paper/80">
+              <PhotoIcon className="h-6 w-6" />
+            </span>
             <span className="text-caption">Sin fotos</span>
           </div>
         )}
@@ -126,23 +149,33 @@ export default function PropertyCard({ property, onToggleFavorite, onHover }: Pr
         )}
       </div>
 
-      <div className="p-4">
-        {/*
-         * DS-5 dice que el precio va en `sun`, pero DS-1 lo marca como
-         * no apto para texto: `sun` sobre `paper` da 2.1:1 y AA exige
-         * 4.5:1. Va en `forest`, que da 12.6:1. El ambar queda para
-         * acentos decorativos.
-         */}
-        <p className="text-h2 font-bold text-forest">
-          {formatPrice(monthly_rent, currency)}
-          <span className="text-small font-normal text-stone"> /mes</span>
-        </p>
+      <div
+        className={`p-4 ${enBusqueda ? 'flex min-w-0 flex-1 flex-col justify-between xl:p-5' : ''}`}
+      >
+        <div>
+          {/*
+           * DS-5 dice que el precio va en `sun`, pero DS-1 lo marca como
+           * no apto para texto: `sun` sobre `paper` da 2.1:1 y AA exige
+           * 4.5:1. Va en `forest`, que da 12.6:1. El ambar queda para
+           * acentos decorativos.
+           */}
+          <h3
+            className={`line-clamp-2 font-bold text-ink ${enBusqueda ? 'text-[1.05rem] leading-snug' : 'text-body'}`}
+          >
+            {title}
+          </h3>
 
-        <h3 className="mt-1 line-clamp-2 text-body font-semibold text-ink">{title}</h3>
+          {ubicacion && <p className="text-small mt-1 text-stone">{ubicacion}</p>}
 
-        {ubicacion && <p className="text-small text-stone">{ubicacion}</p>}
+          <p
+            className={`font-bold text-forest ${enBusqueda ? 'mt-3 text-[1.45rem] tracking-[-0.03em]' : 'mt-2 text-h2'}`}
+          >
+            {formatPrice(monthly_rent, currency)}
+            <span className="text-small font-normal tracking-normal text-stone"> /mes</span>
+          </p>
+        </div>
 
-        <ul className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-stone">
+        <ul className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-3 text-caption text-stone">
           {caracteristicas.map((c) => {
             const Icono = claseIcono[c.icono]!;
             return (

@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', 'http://localhost:8001/api/auth/google/callback'),
+        'frontend_url' => env('GOOGLE_FRONTEND_URL', 'http://localhost:5173'),
+    ],
+
 ];

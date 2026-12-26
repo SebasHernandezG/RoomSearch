@@ -74,6 +74,7 @@ class RegisterRequest extends FormRequest
              * que es peor que una frase larga.
              */
             'password' => ['required', 'string', Password::min(8), 'max:200'],
+            'role' => ['sometimes', Rule::in([UserRole::Tenant->value, UserRole::Landlord->value])],
         ];
     }
 
@@ -92,16 +93,15 @@ class RegisterRequest extends FormRequest
     /**
      * Los datos que llegan al modelo.
      *
-     * El rol va fijo en Tenant y nunca se lee del cuerpo de la
-     * peticion: publicar vivienda es la accion con consecuencias
-     * (RF-7.1 pide moderacion), asi que el privilegio se pide aparte y
-     * no se concede por crear una cuenta.
+     * La persona elige si busca o publica. El rol de administrador nunca
+     * se acepta desde el registro publico; publicar sigue requiriendo
+     * verificar el correo y pasar por moderacion.
      */
     public function datosParaCrear(): array
     {
         return [
-            ...$this->validated(),
-            'role' => UserRole::Tenant,
+            ...$this->safe()->except('role'),
+            'role' => UserRole::from($this->validated('role', UserRole::Tenant->value)),
         ];
     }
 }

@@ -102,6 +102,7 @@ export default function PropertyMap({
   const etiqueta = useRef<L.Marker | null>(null);
   const marcadores = useRef<Map<number, L.Marker>>(new Map());
   const pinUbicacion = useRef<L.Marker | null>(null);
+  const encuadreInicial = useRef(false);
 
   /**
    * RF-3.4. Vive en el componente y no en el padre porque es efimero:
@@ -140,8 +141,8 @@ export default function PropertyMap({
       center: CENTRO_SAN_CARLOS,
       zoom: ZOOM_INICIAL,
       zoomControl: false,
-      // El scroll de la pagina no debe mover el mapa por accidente.
-      scrollWheelZoom: false,
+      scrollWheelZoom: true,
+      wheelDebounceTime: 80,
       attributionControl: true,
     });
 
@@ -160,15 +161,12 @@ export default function PropertyMap({
      * display:none) se queda con un tamano de cero y dibuja las
      * teselas en una franja, con el resto del mapa en blanco.
      *
-     * invalidateSize lo vuelve a medir, y despues hay que volver a
-     * encuadrar: el zoom con el que se ajusto el circulo ya no
-     * corresponde al alto real.
+     * invalidateSize lo vuelve a medir. No volvemos a encuadrar el
+     * circulo: eso borraria el zoom y el desplazamiento elegidos por
+     * la persona cada vez que cambia el tamano del panel.
      */
     const remedir = () => {
       instancia.invalidateSize({ animate: false });
-      if (circulo.current) {
-        ajustarVista(instancia, circulo.current);
-      }
     };
 
     // El primer invalidateSize espera un turno: al montar todavia no
@@ -316,14 +314,8 @@ export default function PropertyMap({
       elemento?.classList.toggle('ds-marcador--resaltado', id === resaltada);
     }
 
-    if (resaltada !== null) {
-      const marcador = marcadores.current.get(resaltada);
-      const lat = marcador?.getLatLng();
-      if (lat && mapa.current) {
-        mapa.current.panTo(lat, { animate: false });
-        marcador?.openPopup();
-      }
-    }
+    // Resaltar no desplaza el mapa: pasar el mouse por una tarjeta no
+    // debe mover la zona que la persona acaba de encuadrar.
   }, [resaltada]);
 
   // Circulo de la zona de preferencia.
@@ -373,7 +365,10 @@ export default function PropertyMap({
       }),
     }).addTo(instancia);
 
-    ajustarVista(instancia, circulo.current);
+    if (!encuadreInicial.current) {
+      encuadreInicial.current = true;
+      ajustarVista(instancia, circulo.current);
+    }
   }, [zona, propiedades.length]);
 
   return (

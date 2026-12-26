@@ -78,8 +78,11 @@ export default function Logo({ titulo, tono = 'color', conNombre = false, classN
       </svg>
 
       {conNombre && (
-        <span className="text-h2 font-bold text-ink">
-          Roomies <span className="text-leaf">San Carlos</span>
+        <span
+          className={`whitespace-nowrap text-h2 font-bold ${tono === 'blanco' ? 'text-paper' : 'text-ink'}`}
+        >
+          Roomies{' '}
+          <span className={tono === 'blanco' ? 'text-coffee' : 'text-leaf'}>San Carlos</span>
         </span>
       )}
     </span>

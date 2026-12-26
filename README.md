@@ -129,12 +129,17 @@ configurar.
 
 ### Variables de entorno
 
-Solo dos importan:
+Además de la configuración de base de datos, estas variables importan:
 
 | Variable | Para qué |
 | --- | --- |
 | `TRUSTED_PROXIES` | **Obligatoria en producción.** Sin ella, el rate limiting de RNF-05 se vuelve global detrás de un proxy |
 | `CORS_ALLOWED_ORIGINS` | Solo si el frontend se sirve desde otro dominio |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Cliente OAuth web de Google; solo en el entorno del backend |
+| `GOOGLE_REDIRECT_URI` | Debe coincidir exactamente con el URI autorizado en Google Cloud |
+| `GOOGLE_FRONTEND_URL` | Origen al que vuelve el navegador después de Google |
+
+Para desarrollo, autorizá `http://localhost:8001/api/auth/google/callback` como URI de redirección y usá `http://localhost:5173` como origen del frontend. El secreto de Google nunca debe incluirse en Git.
 
 ## Estado actual
 
@@ -152,8 +157,8 @@ Solo dos importan:
   `pendiente`.
 - Moderación: `approve` y `reject`, solo para `admin`. Es el único
   camino por el que un inmueble se vuelve visible.
-- Frontend conectado a la API real para **buscar**: mapa Leaflet,
-  lista y tarjetas.
+- Frontend conectado a la API real para buscar, iniciar sesión, publicar y moderar. La pantalla inicial solicita acceso.
+- Google OAuth usa Socialite y un código temporal de un solo uso para entregar el token de Sanctum al frontend.
 - Tests: **209** en el backend contra MySQL real, no SQLite, y **68**
   en el frontend con Vitest.
 
@@ -168,20 +173,10 @@ contraseña `password`:
 | `landlord@roomies.test` | Arrendadora (publica) |
 | `tenant@roomies.test` | Inquilino (busca) |
 
-El registro normal crea inquilinos. Para publicar hay que pasar la
-cuenta a `landlord`.
+Al crear una cuenta se puede elegir entre buscar (`tenant`) y publicar (`landlord`). El registro público no permite crear administradores. Publicar requiere verificar el correo y los anuncios pasan por moderación.
 
 ### Lo que falta
 
-- **El formulario de publicación (DS-8).** La API está lista y probada
-  de punta a punta, pero en el frontend no hay pantalla: sigue siendo
-  una plataforma de solo lectura para quien la usa. Es el bloqueador
-  principal ahora.
-- **La pantalla de autenticación.** El registro y el login por API
-  existen; en el frontend no hay formulario para nada de eso.
-- **El panel de moderación (RF-7.1).** Las dos rutas de moderar
-  funcionan, pero no hay cola ni panel que las llame.
-- **Fotos (RF-2.3)**, verificación de arrendador (RF-8.1) y
-  favoritos (RF-6.1): los campos ya salen en la API, siempre vacíos.
-- **Probar componentes de React.** Vitest corre, pero solo se prueba
-  lógica suelta: falta React Testing Library para montar un componente.
+- **Contacto funcional desde la ficha.** El botón de interés todavía no envía una solicitud al arrendador.
+- **Favoritos persistentes.** El corazón se refleja en la pantalla actual, pero aún no se guarda en la cuenta.
+- **Datos comparables más completos.** Depósito, disponibilidad y costos incluidos necesitan campos estructurados; ver [`docs/referencia-encuentra24.md`](docs/referencia-encuentra24.md).
