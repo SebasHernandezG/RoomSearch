@@ -13,7 +13,8 @@ export default function GoogleCallback() {
     if (iniciado.current) return;
     iniciado.current = true;
 
-    const code = new URLSearchParams(window.location.search).get('code');
+    const code = new URLSearchParams(window.location.hash.slice(1)).get('code');
+    window.history.replaceState(null, '', window.location.pathname);
     if (!code) {
       setError('No recibimos la confirmación de Google. Intentá de nuevo.');
       return;

@@ -2,8 +2,44 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+const securityHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)',
+};
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
+  "font-src 'self' https://fonts.bunny.net",
+  "img-src 'self' data: blob: https://tile.openstreetmap.org",
+  "connect-src 'self'",
+].join('; ');
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: 'production-content-security-policy',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler: () => [
+          {
+            tag: 'meta',
+            attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy },
+            injectTo: 'head-prepend',
+          },
+        ],
+      },
+    },
+  ],
   test: {
     /*
      * Las pruebas viven junto al codigo que prueban, igual que en el
@@ -61,6 +97,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    headers: securityHeaders,
 
     /*
      * El frontend pide a rutas relativas (/api/properties), igual que
@@ -80,5 +117,8 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+  },
+  preview: {
+    headers: securityHeaders,
   },
 });

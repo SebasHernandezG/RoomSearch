@@ -90,7 +90,7 @@ class GoogleAuthController extends Controller
             $ticket = Str::random(64);
             Cache::put('google-auth:'.$ticket, $user->getKey(), now()->addMinute());
 
-            return redirect()->away($this->frontendUrl().'/auth/google/callback?code='.$ticket);
+            return redirect()->away($this->frontendUrl().'/auth/google/callback#code='.$ticket);
         } catch (Throwable $error) {
             Log::warning('Google OAuth callback failed', ['type' => $error::class]);
 

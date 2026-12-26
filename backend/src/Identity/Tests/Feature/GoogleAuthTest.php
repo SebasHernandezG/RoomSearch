@@ -40,8 +40,11 @@ class GoogleAuthTest extends TestCase
         $response = $this->get('/api/auth/google/redirect?role=landlord');
 
         $response->assertStatus(302)->assertSessionHas('google_role', 'landlord');
-        $this->assertStringContainsString('accounts.google.com', (string) $response->headers->get('Location'));
-        $this->assertStringContainsString('state=', (string) $response->headers->get('Location'));
+        $location = (string) $response->headers->get('Location');
+        $this->assertStringContainsString('accounts.google.com', $location);
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+        $this->assertSame('http://localhost:8001/api/auth/google/callback', $query['redirect_uri']);
+        $this->assertNotEmpty($query['state']);
     }
 
     #[Test]
@@ -81,9 +84,10 @@ class GoogleAuthTest extends TestCase
             'role' => 'landlord',
         ]);
 
-        parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_QUERY), $query);
-        $this->assertArrayHasKey('code', $query);
-        $this->postJson('/api/auth/google/exchange', ['code' => $query['code']])
+        $this->assertNull(parse_url((string) $response->headers->get('Location'), PHP_URL_QUERY));
+        parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_FRAGMENT), $fragment);
+        $this->assertArrayHasKey('code', $fragment);
+        $this->postJson('/api/auth/google/exchange', ['code' => $fragment['code']])
             ->assertOk()
             ->assertJsonPath('user.role', 'landlord');
     }
