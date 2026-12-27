@@ -267,6 +267,14 @@ class AuthApiTest extends TestCase
         $this->getJson('/api/user')->assertUnauthorized();
     }
 
+    #[Test]
+    public function sin_token_y_sin_cabecera_accept_responde_401(): void
+    {
+        $this->get('/api/user')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', trans('auth.sinSesion'));
+    }
+
     /**
      * Logout revoca el token de verdad: deja de servir de inmediato.
      *
