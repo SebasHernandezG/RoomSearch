@@ -38,7 +38,10 @@ class GoogleAuthController extends Controller
 
         $request->session()->put('google_role', $role);
 
-        return Socialite::driver('google')->scopes(['openid', 'email', 'profile'])->redirect();
+        return Socialite::driver('google')
+            ->scopes(['openid', 'email', 'profile'])
+            ->with(['hl' => 'es'])
+            ->redirect();
     }
 
     public function callback(Request $request): RedirectResponse

@@ -44,6 +44,7 @@ class GoogleAuthTest extends TestCase
         $this->assertStringContainsString('accounts.google.com', $location);
         parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
         $this->assertSame('http://localhost:8001/api/auth/google/callback', $query['redirect_uri']);
+        $this->assertSame('es', $query['hl']);
         $this->assertNotEmpty($query['state']);
     }
 
