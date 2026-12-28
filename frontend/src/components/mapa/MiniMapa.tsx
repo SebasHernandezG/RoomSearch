@@ -63,7 +63,7 @@ export default function MiniMapa({ latitud, longitud, etiqueta, className = '' }
     const mapa = L.map(nodo, {
       center: [latitud, longitud],
       zoom: ZOOM,
-      attributionControl: false,
+      attributionControl: true,
       zoomControl: false,
 
       /*
@@ -81,6 +81,8 @@ export default function MiniMapa({ latitud, longitud, etiqueta, className = '' }
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      referrerPolicy: 'strict-origin-when-cross-origin',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapa);
 
     L.marker([latitud, longitud], { icon: ICONO_PIN, interactive: false }).addTo(mapa);
