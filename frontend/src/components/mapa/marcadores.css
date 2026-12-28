@@ -176,6 +176,7 @@
   background: rgb(253 251 247 / 0.85);
   color: var(--color-stone);
   font-size: 0.6875rem;
+  pointer-events: auto;
 }
 
 .leaflet-control-attribution a {

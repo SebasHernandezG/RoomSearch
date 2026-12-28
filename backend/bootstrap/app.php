@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
         $middleware->append(SecurityHeaders::class);
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => null);
 
         if (env('APP_ENV', 'local') === 'production') {
             $middleware->trustHosts(subdomains: false);
